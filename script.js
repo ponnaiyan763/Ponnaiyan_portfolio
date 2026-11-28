@@ -1,97 +1,110 @@
 
-// Animated typing text
-const typingText = document.getElementById("typingText");
+/* =================================
+   MOBILE NAVIGATION MENU
+================================= */
 
-const roles = [
-    "Java Developer",
-    "Technical Trainer",
-    "Software Professional"
-];
+const menuToggle = document.getElementById("menuToggle");
+const mainNav = document.getElementById("mainNav");
 
-let roleIndex = 0;
-let characterIndex = 0;
-let deleting = false;
+if (menuToggle && mainNav) {
+    menuToggle.addEventListener("click", () => {
+        const isOpen = mainNav.classList.toggle("open");
 
-function typeRole() {
-    const currentRole = roles[roleIndex];
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation" : "Open navigation"
+        );
+    });
 
-    if (!deleting) {
-        typingText.textContent =
-            currentRole.substring(0, characterIndex + 1);
-
-        characterIndex++;
-
-        if (characterIndex === currentRole.length) {
-            deleting = true;
-            setTimeout(typeRole, 1300);
-            return;
-        }
-    } else {
-        typingText.textContent =
-            currentRole.substring(0, characterIndex - 1);
-
-        characterIndex--;
-
-        if (characterIndex === 0) {
-            deleting = false;
-            roleIndex = (roleIndex + 1) % roles.length;
-        }
-    }
-
-    setTimeout(typeRole, deleting ? 45 : 100);
+    // Close menu after clicking a navigation link
+    mainNav.querySelectorAll("a").forEach((link => {
+        link.addEventListener("click", () => {
+            mainNav.classList.remove("open");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
 }
 
-typeRole();
 
+/* =================================
+   ACTIVE NAVIGATION HIGHLIGHT
+================================= */
 
-// Mobile navigation menu
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
+const navLinks = document.querySelectorAll(
+    ".nav-link[href^='#']"
+);
 
-menuToggle.addEventListener("click", function () {
-    navLinks.classList.toggle("active");
-});
+const sections = document.querySelectorAll(
+    "main section[id]"
+);
 
-document.querySelectorAll(".nav-links a").forEach(function (link) {
-    link.addEventListener("click", function () {
-        navLinks.classList.remove("active");
-    });
-});
-
-
-// Reveal sections while scrolling
-const revealElements = document.querySelectorAll(".reveal");
-
-const observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
+if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach((link) => {
+                        link.classList.toggle(
+                            "active",
+                            link.getAttribute("href") ===
+                            `#${entry.target.id}`
+                        );
+                    });
+                }
+            });
+        },
+        {
+            rootMargin: "-35% 0px -55% 0px"
         }
+    );
+
+    sections.forEach((section) => {
+        sectionObserver.observe(section);
     });
-}, {
-    threshold: 0.12
-});
-
-revealElements.forEach(function (element) {
-    observer.observe(element);
-});
+}
 
 
-// Back to top button
-const backToTop = document.getElementById("backToTop");
+/* =================================
+   SCROLL REVEAL ANIMATION
+================================= */
 
-window.addEventListener("scroll", function () {
-    if (window.scrollY > 350) {
-        backToTop.style.display = "block";
-    } else {
-        backToTop.style.display = "none";
-    }
-});
+const revealTargets = document.querySelectorAll(
+    ".content-section, .quick-stats, .contact-section"
+);
 
-backToTop.addEventListener("click", function () {
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            threshold: 0.12
+        }
+    );
+
+    revealTargets.forEach((target) => {
+        target.classList.add("reveal");
+        revealObserver.observe(target);
     });
-});
+} else {
+    revealTargets.forEach((target) => {
+        target.classList.add("visible");
+    });
+}
+
+
+/* =================================
+   AUTOMATIC CURRENT YEAR
+================================= */
+
+const yearElement = document.getElementById("year");
+
+if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+}
